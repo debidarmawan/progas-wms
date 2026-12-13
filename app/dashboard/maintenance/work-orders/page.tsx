@@ -36,7 +36,6 @@ export default function WorkOrdersPage() {
     <div className="animate-in">
       <PageHeader
         title="Work Order"
-        description="Perintah kerja pemeliharaan dan konsumsi spare part."
         actionHref="/dashboard/maintenance/work-orders/new"
         actionLabel="Buat WO"
       />

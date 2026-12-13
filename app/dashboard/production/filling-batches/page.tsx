@@ -36,7 +36,6 @@ export default function FillingBatchesPage() {
     <div className="animate-in">
       <PageHeader
         title="Filling Batch"
-        description="Riwayat batch pengisian gas massal di manifold."
         actionHref="/dashboard/production/filling-batches/new"
         actionLabel="Batch Baru"
       />

@@ -97,7 +97,6 @@ export default function NewFillingBatchPage() {
     <div className="animate-in">
       <PageHeader
         title="Submit Filling Batch"
-        description="Transaksi atomik: validasi status & cross-gas, lalu ubah tabung ke READY."
       />
       <FormMainCard>
           <form className="space-y-6" onSubmit={handleSubmit}>

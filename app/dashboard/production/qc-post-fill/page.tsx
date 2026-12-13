@@ -9,7 +9,6 @@ export default function QcPostFillPage() {
     <div className="animate-in">
       <PageHeader
         title="QC Post-Fill"
-        description="Inspeksi setelah pengisian: validasi tabung siap dikirim ke pelanggan."
       />
       <BarcodeScanPanel
         title="Scan Tabung Terisi"

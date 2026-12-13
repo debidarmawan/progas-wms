@@ -91,7 +91,6 @@ export default function MasterItemsPage() {
     <div className="animate-in">
       <PageHeader
         title="Master Items"
-        description="Katalog tabung, gas curah, dan suku cadang."
         actionHref="/dashboard/master-items/new"
         actionLabel="Tambah Item"
       />
@@ -159,7 +158,7 @@ export default function MasterItemsPage() {
           <DataTable>
             <DataTableHead>
               <DataTableTh>Aksi</DataTableTh>
-              <DataTableTh>
+              <DataTableTh className="min-w-48">
                 <button
                   type="button"
                   className="inline-flex items-center gap-1 hover:text-indigo-600"
@@ -169,7 +168,7 @@ export default function MasterItemsPage() {
                   {sortBy === "sku" ? (sortOrder === "asc" ? " ↑" : " ↓") : null}
                 </button>
               </DataTableTh>
-              <DataTableTh>
+              <DataTableTh className="min-w-72">
                 <button
                   type="button"
                   className="inline-flex items-center gap-1 hover:text-indigo-600"
@@ -197,11 +196,11 @@ export default function MasterItemsPage() {
                 </button>
               </DataTableTh>
               <DataTableTh>Tipe</DataTableTh>
-              <DataTableTh>Maks di Customer</DataTableTh>
-              <DataTableTh>Siap</DataTableTh>
-              <DataTableTh>Kosong</DataTableTh>
-              <DataTableTh>Di Customer/Kirim</DataTableTh>
-              <DataTableTh>Proses</DataTableTh>
+              <DataTableTh className="min-w-40">Maks di Customer</DataTableTh>
+              <DataTableTh>Stok Ready</DataTableTh>
+              <DataTableTh>Stok Kosong</DataTableTh>
+              <DataTableTh className="min-w-26">Stok Out Site</DataTableTh>
+              <DataTableTh>Stok Proses</DataTableTh>
               <DataTableTh>Total Stok</DataTableTh>
             </DataTableHead>
             <DataTableBody>

@@ -97,7 +97,6 @@ export default function InvoiceDetailPage() {
 
       <PageHeader
         title={`Invoice ${invoice.invoice_number}`}
-        description={`${invoice.customer_name || "—"} · DO ${invoice.do_number || "—"}`}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

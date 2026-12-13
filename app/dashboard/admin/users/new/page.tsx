@@ -98,7 +98,6 @@ export default function NewUserPage() {
     <div className="animate-in">
       <PageHeader
         title="Tambah Pengguna"
-        description="Buat akun operator baru dan tetapkan peran (RBAC)."
       />
       <FormMainCard>
         <form className="space-y-6" onSubmit={handleSubmit}>

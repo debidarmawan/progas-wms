@@ -110,7 +110,6 @@ export default function SalesOrderDetailPage() {
       </Link>
       <PageHeader
         title={`SO ${so.so_number}`}
-        description={`${so.customer_name || "—"} · detail sales order`}
       />
 
       {error ? <Alert variant="error">{error}</Alert> : null}

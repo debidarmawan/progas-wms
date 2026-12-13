@@ -139,7 +139,6 @@ export default function NewBulkMasterItemsPage() {
     <div className="animate-in space-y-4">
       <PageHeader
         title="Tambah Banyak Master Item"
-        description="Isi beberapa item sekaligus lalu simpan sekali proses."
       />
 
       {error ? <Alert variant="error">{error}</Alert> : null}

@@ -145,7 +145,6 @@ export default function CustomerDetailPage() {
     <div className="animate-in space-y-6">
       <PageHeader
         title={customer.name}
-        description={`${customer.code} · ${customer.is_active === false ? "Nonaktif" : "Aktif"}`}
       />
       <div className="flex flex-wrap gap-2">
         <ButtonLink

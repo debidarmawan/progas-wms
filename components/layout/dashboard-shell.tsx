@@ -126,7 +126,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-          <div className="flex items-center gap-3">
+          <div className="ml-auto flex items-center gap-3">
             {user ? (
               <div ref={profileMenuRef} className="relative">
                 <button

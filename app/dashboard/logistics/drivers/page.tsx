@@ -63,7 +63,6 @@ export default function DriversPage() {
     <div className="animate-in">
       <PageHeader
         title="Driver"
-        description="Data master sopir pengiriman."
         actionHref="/dashboard/logistics/drivers/new"
         actionLabel="Tambah Driver"
       />

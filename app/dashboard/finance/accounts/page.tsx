@@ -93,7 +93,6 @@ export default function AccountsPage() {
     <div className="animate-in">
       <PageHeader
         title="Chart of Accounts"
-        description="Daftar akun (CoA) untuk jurnal double-entry."
         actionHref="/dashboard/finance/accounts/new"
         actionLabel="Tambah Akun"
       />

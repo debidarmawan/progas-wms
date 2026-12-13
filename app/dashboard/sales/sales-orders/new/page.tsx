@@ -222,7 +222,6 @@ export default function NewSalesOrderPage() {
     <div className="animate-in">
       <PageHeader
         title="Buat Sales Order"
-        description="Buat pesanan internal dari PO pelanggan atau langsung dari customer."
       />
       <Card>
         <CardBody>

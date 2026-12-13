@@ -67,7 +67,6 @@ export default function CylinderLocationsPage() {
     <div className="animate-in">
       <PageHeader
         title="Lokasi Tabung"
-        description="Master gudang, stasiun pengisian, dan workshop milik perusahaan."
         actionHref="/dashboard/cylinder-locations/new"
         actionLabel="Tambah Lokasi"
       />

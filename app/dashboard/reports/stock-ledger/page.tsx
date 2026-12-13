@@ -47,7 +47,6 @@ export default function StockLedgerPage() {
     <div className="animate-in space-y-6">
       <PageHeader
         title="Stock Ledger"
-        description="Riwayat perubahan status tabung per barcode."
       />
 
       <form onSubmit={handleSubmit} className="flex max-w-md flex-wrap gap-3">

@@ -27,7 +27,6 @@ export default function VirtualWarehousePage() {
     <div className="animate-in space-y-6">
       <PageHeader
         title="Virtual Warehouse"
-        description="Tabung outstanding per pelanggan — tabung di lokasi pelanggan tetapi masih milik gudang."
       />
 
       {error ? <Alert variant="error">{error}</Alert> : null}

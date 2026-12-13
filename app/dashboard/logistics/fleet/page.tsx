@@ -37,7 +37,6 @@ export default function FleetPage() {
     <div className="animate-in">
       <PageHeader
         title="Armada"
-        description="Data kendaraan pengiriman dan kapasitas muat maksimum."
         actionHref="/dashboard/logistics/fleet/new"
         actionLabel="Tambah Armada"
       />

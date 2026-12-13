@@ -37,7 +37,6 @@ export default function CustomersPage() {
     <div className="animate-in">
       <PageHeader
         title="Pelanggan"
-        description="Database pelanggan dengan kuota outstanding tabung."
         actionHref="/dashboard/customers/new"
         actionLabel="Tambah Pelanggan"
       />

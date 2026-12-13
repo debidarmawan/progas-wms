@@ -9,10 +9,8 @@ import {
   listPricingMasterItems,
   listCustomerPricing,
 } from "@/lib/api/customer-pricing";
-import { getCustomer } from "@/lib/api/customers";
 import type {
   CustomerItemPriceResponse,
-  CustomerResponse,
   MasterItemResponse,
 } from "@/lib/types/api";
 import { Alert } from "@/components/ui/alert";
@@ -49,7 +47,6 @@ function formatPrice(value: number) {
 
 export default function CustomerPricingPage() {
   const params = useParams<{ id: string }>();
-  const [customer, setCustomer] = useState<CustomerResponse | null>(null);
   const [items, setItems] = useState<MasterItemResponse[]>([]);
   const [itemSearch, setItemSearch] = useState("");
   const [itemDropdownOpen, setItemDropdownOpen] = useState(false);
@@ -67,12 +64,8 @@ export default function CustomerPricingPage() {
   });
 
   const loadData = useCallback(() => {
-    return Promise.all([
-      getCustomer(params.id),
-      listCustomerPricing(params.id, { page: 1, limit: 100 }),
-    ])
-      .then(([customerResponse, priceResponse]) => {
-        setCustomer(customerResponse);
+    return listCustomerPricing(params.id, { page: 1, limit: 100 })
+      .then((priceResponse) => {
         setPrices(priceResponse.items);
         setError(null);
       })
@@ -166,7 +159,6 @@ export default function CustomerPricingPage() {
     <div className="animate-in space-y-6">
       <PageHeader
         title="Harga Customer"
-        description={customer ? `${customer.name} · harga custom per master item` : "Mengatur harga custom customer"}
       />
 
       <div className="flex gap-3 text-sm">

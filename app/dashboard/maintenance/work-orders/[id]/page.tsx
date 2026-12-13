@@ -74,7 +74,7 @@ export default function WorkOrderDetailPage() {
 
   return (
     <div className="animate-in space-y-6">
-      <PageHeader title={`WO ${wo.wo_number}`} description={wo.title} />
+      <PageHeader title={`WO ${wo.wo_number}`} />
 
       {error ? <Alert variant="error">{error}</Alert> : null}
 

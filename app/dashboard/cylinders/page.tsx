@@ -38,7 +38,6 @@ export default function CylindersPage() {
     <div className="animate-in">
       <PageHeader
         title="Tabung Gas"
-        description="Database tabung ber-barcode dengan status dan kepemilikan."
         actionHref="/dashboard/cylinders/new"
         actionLabel="Registrasi Tabung"
       />

@@ -62,7 +62,6 @@ export default function UomsPage() {
     <div className="animate-in">
       <PageHeader
         title="UOM"
-        description="Satuan unit barang yang dipakai pada master item."
         actionHref="/dashboard/uoms/new"
         actionLabel="Tambah UOM"
       />

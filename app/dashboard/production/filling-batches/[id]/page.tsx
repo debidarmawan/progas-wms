@@ -34,7 +34,6 @@ export default function FillingBatchDetailPage() {
     <div className="animate-in max-w-3xl">
       <PageHeader
         title={`Batch ${batch.batch_number}`}
-        description={`${batch.item_name || "-"} · ${batch.gas_type || "-"}`}
       />
 
       <Card className="shadow-[var(--shadow-card)]">

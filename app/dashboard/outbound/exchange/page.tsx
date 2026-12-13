@@ -125,7 +125,6 @@ export default function ExchangePage() {
     <div className="animate-in">
       <PageHeader
         title="Pertukaran Tabung"
-        description="Gate-in: tabung masuk (kosong) dan tabung keluar (terisi) dalam satu transaksi."
       />
 
       <FormMainCard>

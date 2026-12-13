@@ -55,7 +55,6 @@ export default function StockOpnamePage() {
     <div className="animate-in max-w-2xl">
       <PageHeader
         title="Stock Opname"
-        description="Penyesuaian stok fisik spare part terhadap sistem."
       />
       <FormPageGrid className="lg:grid-cols-1">
         <FormMainCard>

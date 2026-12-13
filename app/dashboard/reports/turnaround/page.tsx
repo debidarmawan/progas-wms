@@ -46,7 +46,6 @@ export default function TurnaroundPage() {
     <div className="animate-in space-y-6">
       <PageHeader
         title="Turnaround Rate"
-        description="Rata-rata siklus tabung dari keluar gudang hingga kembali."
       />
 
       <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">

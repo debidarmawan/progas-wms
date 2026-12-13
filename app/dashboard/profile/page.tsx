@@ -46,7 +46,6 @@ export default function ProfilePage() {
     <div className="animate-in space-y-6">
       <PageHeader
         title="Profile"
-        description="Informasi akun Anda yang sedang login."
       />
 
       {error ? <Alert variant="error">{error}</Alert> : null}

@@ -63,7 +63,6 @@ export default function UsersPage() {
     <div className="animate-in">
       <PageHeader
         title="Pengguna"
-        description="Kelola akun operator dan peran akses (RBAC)."
         actionHref="/dashboard/admin/users/new"
         actionLabel="Tambah Pengguna"
       />

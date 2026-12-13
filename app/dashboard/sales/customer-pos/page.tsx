@@ -24,7 +24,7 @@ export default function CustomerPOsPage() {
   }
 
   return <div className="animate-in">
-    <PageHeader title="PO Pelanggan" description="Pesanan resmi pelanggan pada level master item." actionHref="/dashboard/sales/customer-pos/new" actionLabel="Buat PO" />
+    <PageHeader title="PO Pelanggan" actionHref="/dashboard/sales/customer-pos/new" actionLabel="Buat PO" />
     <SearchInput className="mb-6" placeholder="Cari nomor PO atau pelanggan..." value={search} onChange={(event) => setSearch(event.target.value)} />
     {error || actionError ? <Alert variant="error" className="mb-4">{error || actionError}</Alert> : null}
     <Card><CardBody className="p-0"><DataTable><DataTableHead><DataTableTh>Aksi</DataTableTh><DataTableTh>No. PO</DataTableTh><DataTableTh>Pelanggan</DataTableTh><DataTableTh>Tanggal</DataTableTh><DataTableTh>Status</DataTableTh></DataTableHead><DataTableBody>

@@ -63,7 +63,6 @@ export default function CustomerPODetailPage() {
       </Link>
       <PageHeader
         title={`PO ${po.po_number}`}
-        description={`${po.customer_name || "—"} · detail pesanan pelanggan`}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

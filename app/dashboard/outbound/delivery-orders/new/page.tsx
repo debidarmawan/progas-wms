@@ -169,7 +169,7 @@ function NewDeliveryOrderForm() {
 
   return (
     <div className="animate-in">
-      <PageHeader title="Buat Surat Jalan" description="Validasi berat armada, kuota pelanggan, dan status tabung sebelum pengiriman." />
+      <PageHeader title="Buat Surat Jalan" />
       <FormMainCard>
         <form className="space-y-6" onSubmit={handleSubmit}>
           <FormSection title="Pelanggan, Armada & Driver" tone="accent">

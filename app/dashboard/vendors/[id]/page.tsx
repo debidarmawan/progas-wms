@@ -53,7 +53,6 @@ export default function VendorDetailPage() {
     <div className="animate-in space-y-6">
       <PageHeader
         title={vendor.name}
-        description={`${vendor.code} · ${vendor.contact_person || vendor.phone || "—"}`}
         actionHref={`/dashboard/vendors/${vendor.id}/edit`}
         actionLabel="Edit"
       />

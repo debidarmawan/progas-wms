@@ -66,7 +66,6 @@ export default function TermsOfPaymentPage() {
     <div className="animate-in">
       <PageHeader
         title="Terms of Payment"
-        description="Daftar termin pembayaran (TOP) yang dipakai pada invoice."
         actionHref="/dashboard/finance/terms-of-payment/new"
         actionLabel="Tambah Termin"
       />

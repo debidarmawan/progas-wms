@@ -36,7 +36,6 @@ export default function InvoicesPage() {
     <div className="animate-in">
       <PageHeader
         title="Invoice"
-        description="Invoice dibuat otomatis per Delivery Order saat Issue DO."
       />
 
       <SearchInput

@@ -63,7 +63,6 @@ export default function VendorsPage() {
     <div className="animate-in">
       <PageHeader
         title="Vendor"
-        description="Vendor penyedia tabung sewa, kontrak, dan inventori terkait."
         actionHref="/dashboard/vendors/new"
         actionLabel="Tambah Vendor"
       />

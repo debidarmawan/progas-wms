@@ -93,7 +93,6 @@ export default function CylinderLabelsPage() {
       <div className="print:hidden">
         <PageHeader
           title="Cetak Label Tabung"
-          description="Label berisi QR SN yang dipakai scanner di aplikasi mobile. Setelah ditandai tercetak, barcode tidak bisa diubah lagi."
         />
 
         {error ? (

@@ -80,7 +80,6 @@ export default function HydrotestDuePage() {
     <div className="animate-in space-y-6">
       <PageHeader
         title="Hydrotest Due"
-        description="Tabung yang mendekati atau sudah melewati masa hydrotest."
       />
 
       <form

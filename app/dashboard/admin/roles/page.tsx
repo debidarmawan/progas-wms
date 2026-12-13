@@ -37,7 +37,6 @@ export default function RolesPage() {
     <div className="animate-in">
       <PageHeader
         title="Peran Akses"
-        description="Daftar role backend yang digunakan untuk kontrol akses (RBAC)."
       />
 
       <SearchInput

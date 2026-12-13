@@ -9,7 +9,6 @@ export default function EmptyReceivePage() {
     <div className="animate-in">
       <PageHeader
         title="Terima Tabung Kosong"
-        description="Gate-in: tabung OUTSTANDING / IN_TRANSIT kembali ke status EMPTY."
       />
       <BarcodeScanPanel
         title="Scan Tabung Kembali"

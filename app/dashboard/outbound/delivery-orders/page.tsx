@@ -36,7 +36,6 @@ export default function DeliveryOrdersPage() {
     <div className="animate-in">
       <PageHeader
         title="Surat Jalan"
-        description="Daftar delivery order dan pengiriman tabung ke pelanggan."
         actionHref="/dashboard/outbound/delivery-orders/new"
         actionLabel="Buat DO"
       />
