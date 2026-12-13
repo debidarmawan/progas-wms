@@ -99,16 +99,28 @@ export default function CustomerPODetailPage() {
               <DataTableTh>SKU</DataTableTh>
               <DataTableTh>Nama Item</DataTableTh>
               <DataTableTh>Quantity</DataTableTh>
+              <DataTableTh>Beli Tabung</DataTableTh>
             </DataTableHead>
             <DataTableBody>
               {(po.lines ?? []).length === 0 ? (
-                <DataTableEmpty colSpan={3} />
+                <DataTableEmpty colSpan={4} />
               ) : (
                 (po.lines ?? []).map((line) => (
                   <DataTableRow key={line.id}>
                     <DataTableTd className="font-mono">{line.sku || "—"}</DataTableTd>
                     <DataTableTd>{line.item_name || "—"}</DataTableTd>
                     <DataTableTd className="font-semibold">{line.quantity}</DataTableTd>
+                    <DataTableTd>
+                      {line.is_cylinder_purchase ? (
+                        <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 ring-1 ring-inset ring-emerald-200/60">
+                          Ya
+                        </span>
+                      ) : (
+                        <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-inset ring-slate-200/60">
+                          Tidak
+                        </span>
+                      )}
+                    </DataTableTd>
                   </DataTableRow>
                 ))
               )}

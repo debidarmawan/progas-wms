@@ -354,6 +354,7 @@ export interface CustomerPOLineResponse {
   sku?: string;
   item_name?: string;
   quantity: number;
+  is_cylinder_purchase?: boolean;
 }
 
 export interface CustomerPOResponse {
@@ -375,7 +376,7 @@ export interface CreateCustomerPORequest {
   po_date: string;
   valid_until?: string;
   document_url?: string;
-  lines: { master_item_id: string; quantity: number }[];
+  lines: { master_item_id: string; quantity: number; is_cylinder_purchase?: boolean }[];
 }
 
 export interface SalesOrderLineResponse {
