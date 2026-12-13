@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import {
   createCustomerPrice,
@@ -66,26 +66,27 @@ export default function CustomerPricingPage() {
     effective_to: "",
   });
 
-  async function loadData() {
-    setLoading(true);
-    setError(null);
-    try {
-      const [customerResponse, priceResponse] = await Promise.all([
-        getCustomer(params.id),
-        listCustomerPricing(params.id, { page: 1, limit: 100 }),
-      ]);
-      setCustomer(customerResponse);
-      setPrices(priceResponse.items);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memuat harga customer");
-    } finally {
-      setLoading(false);
-    }
-  }
+  const loadData = useCallback(() => {
+    return Promise.all([
+      getCustomer(params.id),
+      listCustomerPricing(params.id, { page: 1, limit: 100 }),
+    ])
+      .then(([customerResponse, priceResponse]) => {
+        setCustomer(customerResponse);
+        setPrices(priceResponse.items);
+        setError(null);
+      })
+      .catch((err) => {
+        setError(
+          err instanceof Error ? err.message : "Gagal memuat harga customer",
+        );
+      })
+      .finally(() => setLoading(false));
+  }, [params.id]);
 
   useEffect(() => {
     void loadData();
-  }, [params.id]);
+  }, [loadData]);
 
   useEffect(() => {
     const timer = window.setTimeout(async () => {

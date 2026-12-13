@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import { listHydrotestDue, recordHydrotest } from "@/lib/api/maintenance";
 import type { HydrotestDueCylinder } from "@/lib/types/api";
 import { Alert } from "@/components/ui/alert";
@@ -19,36 +19,42 @@ import {
 import { Input, Label } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 
+const DEFAULT_DUE_DAYS = 30;
+
 export default function HydrotestDuePage() {
-  const [days, setDays] = useState(30);
+  const [days, setDays] = useState(DEFAULT_DUE_DAYS);
   const [items, setItems] = useState<HydrotestDueCylinder[]>([]);
-  const [dueWithinDays, setDueWithinDays] = useState(30);
+  const [dueWithinDays, setDueWithinDays] = useState(DEFAULT_DUE_DAYS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [recordingId, setRecordingId] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  function load(dueDays: number) {
-    setLoading(true);
-    setError(null);
-    listHydrotestDue({ days: dueDays })
+  const load = useCallback((dueDays: number) => {
+    return listHydrotestDue({ days: dueDays })
       .then((data) => {
         setItems(data.items);
         setDueWithinDays(data.due_within_days);
+        setError(null);
       })
       .catch((err) =>
         setError(err instanceof Error ? err.message : "Gagal memuat data"),
       )
       .finally(() => setLoading(false));
+  }, []);
+
+  function reload(dueDays: number) {
+    setLoading(true);
+    void load(dueDays);
   }
 
   useEffect(() => {
-    load(days);
-  }, []);
+    void load(DEFAULT_DUE_DAYS);
+  }, [load]);
 
   function handleFilter(event: FormEvent) {
     event.preventDefault();
-    load(days);
+    reload(days);
   }
 
   async function handleRecord(cylinderId: string, form: HTMLFormElement) {
@@ -62,7 +68,7 @@ export default function HydrotestDuePage() {
         notes: String(data.get("notes") || "") || undefined,
       });
       setSuccess(`Hydrotest tercatat untuk tabung.`);
-      load(days);
+      reload(days);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal mencatat hydrotest");
     } finally {

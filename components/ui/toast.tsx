@@ -21,7 +21,11 @@ export function ToastHost() {
 
   useEffect(() => {
     const message = consumeFlashMessage();
-    if (message) display(message);
+    if (!message) return;
+    // Deferred one frame so the toast appears on the page it belongs to, and so the
+    // state update happens in a callback instead of during the effect body.
+    const frame = requestAnimationFrame(() => display(message));
+    return () => cancelAnimationFrame(frame);
   }, [pathname]);
 
   useEffect(() => {

@@ -10,6 +10,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { logout } from "@/lib/api/auth";
+import { usePermissions } from "@/hooks/use-permissions";
 import { USER_COOKIE } from "@/lib/auth/constants";
 import { clearSession } from "@/lib/auth/session";
 import type { UserResponse } from "@/lib/types/api";
@@ -28,6 +29,7 @@ function getInitials(name: string) {
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const permissions = usePermissions();
   const [loggingOut, setLoggingOut] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -93,7 +95,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="app-mesh flex min-h-screen">
-      <Sidebar mobileOpen={sidebarOpen} onNavigate={() => setSidebarOpen(false)} />
+      <Sidebar
+        permissions={permissions}
+        mobileOpen={sidebarOpen}
+        onNavigate={() => setSidebarOpen(false)}
+      />
       {sidebarOpen ? (
         <div
           aria-hidden="true"

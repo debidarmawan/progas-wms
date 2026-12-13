@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { navIconMap } from "@/components/ui/icons";
-import { comingSoonModules, mainNavigation, type NavItem } from "@/lib/navigation";
+import { comingSoonModules, visibleNavigation, type NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils/cn";
 
 const SIDEBAR_STORAGE_KEY = "progas:sidebar-collapsed";
@@ -278,9 +278,11 @@ function CollapseIcon({ collapsed }: { collapsed: boolean }) {
 }
 
 export function Sidebar({
+  permissions,
   mobileOpen,
   onNavigate,
 }: {
+  permissions: string[];
   mobileOpen: boolean;
   onNavigate: () => void;
 }) {
@@ -290,6 +292,7 @@ export function Sidebar({
     getCollapsedSnapshot,
     getCollapsedServerSnapshot,
   );
+  const navigation = visibleNavigation(permissions);
 
   function updateCollapsed(next: boolean) {
     window.localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? "1" : "0");
@@ -361,7 +364,7 @@ export function Sidebar({
           collapsed ? "px-2" : "px-3",
         )}
       >
-        {mainNavigation.map((item) =>
+        {navigation.map((item) =>
           item.children && item.children.length > 0 ? (
             <NavDropdown
               key={item.label}

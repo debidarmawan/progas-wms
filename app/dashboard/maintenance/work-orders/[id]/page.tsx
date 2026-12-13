@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { completeWorkOrder, getWorkOrder } from "@/lib/api/maintenance";
 import type { WorkOrderResponse } from "@/lib/types/api";
 import { Alert } from "@/components/ui/alert";
@@ -27,26 +27,33 @@ export default function WorkOrderDetailPage() {
   const [completing, setCompleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  function load() {
-    setLoading(true);
-    getWorkOrder(params.id)
-      .then(setWo)
+  const load = useCallback(() => {
+    return getWorkOrder(params.id)
+      .then((data) => {
+        setWo(data);
+        setError(null);
+      })
       .catch((err) =>
         setError(err instanceof Error ? err.message : "Gagal memuat WO"),
       )
       .finally(() => setLoading(false));
+  }, [params.id]);
+
+  function reload() {
+    setLoading(true);
+    void load();
   }
 
   useEffect(() => {
-    load();
-  }, [params.id]);
+    void load();
+  }, [load]);
 
   async function handleComplete() {
     setCompleting(true);
     setError(null);
     try {
       await completeWorkOrder(params.id);
-      load();
+      reload();
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menyelesaikan WO");

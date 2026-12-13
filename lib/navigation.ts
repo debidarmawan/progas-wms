@@ -6,30 +6,64 @@ export type NavItem = {
   label: string;
   href: string;
   icon?: NavIconKey;
+  /** RBAC key required to use the page (mirrors constant.Perm* in the API). */
+  permission?: string;
   children?: NavItem[];
 };
 
 export const mainNavigation: NavItem[] = [
-  { label: "Dashboard", href: "/dashboard", icon: "dashboard" },
+  {
+    label: "Dashboard",
+    href: "/dashboard",
+    icon: "dashboard",
+    permission: "dashboard.read",
+  },
   {
     label: "Items",
     href: "/dashboard/master-items",
     icon: "package",
     children: [
-      { label: "Master Items", href: "/dashboard/master-items" },
-      { label: "UOM", href: "/dashboard/uoms" },
+      {
+        label: "Master Items",
+        href: "/dashboard/master-items",
+        permission: "master_item.read",
+      },
+      { label: "UOM", href: "/dashboard/uoms", permission: "uom.read" },
     ],
   },
-  { label: "Tabung", href: "/dashboard/cylinders", icon: "cylinder" },
-  { label: "Pelanggan", href: "/dashboard/customers", icon: "users" },
-  { label: "Vendor", href: "/dashboard/vendors", icon: "vendor" },
+  {
+    label: "Tabung",
+    href: "/dashboard/cylinders",
+    icon: "cylinder",
+    permission: "cylinder.read",
+  },
+  {
+    label: "Pelanggan",
+    href: "/dashboard/customers",
+    icon: "users",
+    permission: "customer.read",
+  },
+  {
+    label: "Vendor",
+    href: "/dashboard/vendors",
+    icon: "vendor",
+    permission: "vendor.read",
+  },
   {
     label: "Penjualan",
     href: "/dashboard/sales/customer-pos",
     icon: "chart",
     children: [
-      { label: "PO Pelanggan", href: "/dashboard/sales/customer-pos" },
-      { label: "Sales Order", href: "/dashboard/sales/sales-orders" },
+      {
+        label: "PO Pelanggan",
+        href: "/dashboard/sales/customer-pos",
+        permission: "customer_po.read",
+      },
+      {
+        label: "Sales Order",
+        href: "/dashboard/sales/sales-orders",
+        permission: "sales_order.read",
+      },
     ],
   },
   {
@@ -40,10 +74,12 @@ export const mainNavigation: NavItem[] = [
       {
         label: "Filling Batch",
         href: "/dashboard/production/filling-batches",
+        permission: "production.filling_batch.read",
       },
       {
         label: "QC Post-Fill",
         href: "/dashboard/production/qc-post-fill",
+        permission: "production.qc.post_fill",
       },
     ],
   },
@@ -55,6 +91,7 @@ export const mainNavigation: NavItem[] = [
       {
         label: "Terima Tabung Kosong",
         href: "/dashboard/inbound/empty-receive",
+        permission: "inbound.empty_receive",
       },
     ],
   },
@@ -66,10 +103,12 @@ export const mainNavigation: NavItem[] = [
       {
         label: "Surat Jalan",
         href: "/dashboard/outbound/delivery-orders",
+        permission: "do.read",
       },
       {
         label: "Pertukaran Tabung",
         href: "/dashboard/outbound/exchange",
+        permission: "exchange.process",
       },
     ],
   },
@@ -78,11 +117,20 @@ export const mainNavigation: NavItem[] = [
     href: "/dashboard/finance/invoices",
     icon: "chart",
     children: [
-      { label: "Invoice", href: "/dashboard/finance/invoices" },
-      { label: "Chart of Accounts", href: "/dashboard/finance/accounts" },
+      {
+        label: "Invoice",
+        href: "/dashboard/finance/invoices",
+        permission: "invoice.read",
+      },
+      {
+        label: "Chart of Accounts",
+        href: "/dashboard/finance/accounts",
+        permission: "account.read",
+      },
       {
         label: "Terms of Payment",
         href: "/dashboard/finance/terms-of-payment",
+        permission: "term_of_payment.read",
       },
     ],
   },
@@ -91,8 +139,16 @@ export const mainNavigation: NavItem[] = [
     href: "/dashboard/logistics/fleet",
     icon: "truck",
     children: [
-      { label: "Armada", href: "/dashboard/logistics/fleet" },
-      { label: "Driver", href: "/dashboard/logistics/drivers" },
+      {
+        label: "Armada",
+        href: "/dashboard/logistics/fleet",
+        permission: "fleet.read",
+      },
+      {
+        label: "Driver",
+        href: "/dashboard/logistics/drivers",
+        permission: "driver.read",
+      },
     ],
   },
   {
@@ -103,10 +159,12 @@ export const mainNavigation: NavItem[] = [
       {
         label: "Work Order",
         href: "/dashboard/maintenance/work-orders",
+        permission: "workorder.read",
       },
       {
         label: "Hydrotest Due",
         href: "/dashboard/maintenance/hydrotest",
+        permission: "cylinder.hydrotest",
       },
     ],
   },
@@ -118,14 +176,17 @@ export const mainNavigation: NavItem[] = [
       {
         label: "Virtual Warehouse",
         href: "/dashboard/inventory/virtual-warehouse",
+        permission: "inventory.virtual",
       },
       {
         label: "Lokasi Tabung",
         href: "/dashboard/cylinder-locations",
+        permission: "cylinder_location.read",
       },
       {
         label: "Stock Opname",
         href: "/dashboard/inventory/stock-opname",
+        permission: "inventory.stockopname",
       },
     ],
   },
@@ -137,10 +198,12 @@ export const mainNavigation: NavItem[] = [
       {
         label: "Stock Ledger",
         href: "/dashboard/reports/stock-ledger",
+        permission: "report.ledger",
       },
       {
         label: "Turnaround",
         href: "/dashboard/reports/turnaround",
+        permission: "report.turnaround",
       },
     ],
   },
@@ -152,14 +215,30 @@ export const mainNavigation: NavItem[] = [
       {
         label: "Pengguna",
         href: "/dashboard/admin/users",
+        permission: "user.read",
       },
       {
         label: "Peran (Roles)",
         href: "/dashboard/admin/roles",
+        permission: "role.read",
       },
     ],
   },
 ];
+
+/** Hides entries the user's role cannot open, using the same keys the API route checks. */
+export function visibleNavigation(permissions: string[] = []): NavItem[] {
+  const allowed = new Set(permissions);
+  const canSee = (item: NavItem) => !item.permission || allowed.has(item.permission);
+
+  return mainNavigation.flatMap((item) => {
+    if (!item.children?.length) {
+      return canSee(item) ? [item] : [];
+    }
+    const children = item.children.filter(canSee);
+    return children.length > 0 ? [{ ...item, children }] : [];
+  });
+}
 
 export const comingSoonModules = ["Audit Log"];
 

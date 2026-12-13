@@ -7,13 +7,15 @@ import type { DashboardSummaryResponse } from "@/lib/types/api";
 import { navIconMap } from "@/components/ui/icons";
 import { Alert } from "@/components/ui/alert";
 import { Card, CardBody } from "@/components/ui/card";
+import { usePermissions } from "@/hooks/use-permissions";
 import {
   comingSoonModules,
-  mainNavigation,
   moduleDescriptions,
+  visibleNavigation,
 } from "@/lib/navigation";
 
-const quickLinks = mainNavigation.filter((item) => item.href !== "/dashboard");
+const quickLinks = (permissions: string[]) =>
+  visibleNavigation(permissions).filter((item) => item.href !== "/dashboard");
 
 function StatCard({
   label,
@@ -53,6 +55,8 @@ function StatCard({
 }
 
 export default function DashboardPage() {
+  const permissions = usePermissions();
+  const links = quickLinks(permissions);
   const [summary, setSummary] = useState<DashboardSummaryResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -239,7 +243,7 @@ export default function DashboardPage() {
           Modul Aktif
         </h2>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {quickLinks.map((item) => {
+          {links.map((item) => {
             const Icon = item.icon ? navIconMap[item.icon] : null;
             const desc = moduleDescriptions[item.href] || "Buka modul";
 
