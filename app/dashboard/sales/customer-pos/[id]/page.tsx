@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { getCustomerPO } from "@/lib/api/sales";
+import { useParams, useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { cancelCustomerPO, confirmCustomerPO, getCustomerPO } from "@/lib/api/sales";
+import { showToast } from "@/lib/flash";
 import type { CustomerPOResponse } from "@/lib/types/api";
 import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   DataTable,
   DataTableBody,
@@ -20,12 +24,15 @@ import { PageHeader } from "@/components/ui/page-header";
 
 export default function CustomerPODetailPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const [po, setPO] = useState<CustomerPOResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState<"confirm" | "cancel" | null>(null);
+  const [rejectOpen, setRejectOpen] = useState(false);
 
-  useEffect(() => {
-    getCustomerPO(params.id)
+  const load = useCallback(() => {
+    return getCustomerPO(params.id)
       .then(setPO)
       .catch((err) =>
         setError(err instanceof Error ? err.message : "Gagal memuat PO pelanggan"),
@@ -33,11 +40,43 @@ export default function CustomerPODetailPage() {
       .finally(() => setLoading(false));
   }, [params.id]);
 
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function transition(action: "confirm" | "cancel") {
+    if (!po) return;
+    setPending(action);
+    setError(null);
+    try {
+      if (action === "confirm") await confirmCustomerPO(po.id);
+      else await cancelCustomerPO(po.id);
+      setRejectOpen(false);
+      showToast(
+        action === "confirm"
+          ? `PO ${po.po_number} berhasil dikonfirmasi.`
+          : `PO ${po.po_number} ditolak.`,
+      );
+      await load();
+      router.refresh();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : action === "confirm"
+            ? "Gagal mengonfirmasi PO"
+            : "Gagal menolak PO",
+      );
+    } finally {
+      setPending(null);
+    }
+  }
+
   if (loading) {
     return <p className="text-slate-600">Memuat...</p>;
   }
 
-  if (error || !po) {
+  if (error && !po) {
     return (
       <div className="animate-in">
         <Alert variant="error">{error || "Data tidak ditemukan"}</Alert>
@@ -52,6 +91,8 @@ export default function CustomerPODetailPage() {
     );
   }
 
+  if (!po) return null;
+
   return (
     <div className="animate-in space-y-6">
       <Link
@@ -63,13 +104,34 @@ export default function CustomerPODetailPage() {
       </Link>
       <PageHeader
         title={`PO ${po.po_number}`}
-      />
+      >
+        {po.status === "DRAFT" ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button disabled={pending !== null} onClick={() => transition("confirm")}>
+              {pending === "confirm" ? "Memproses..." : "Konfirmasi PO"}
+            </Button>
+            <Button
+              variant="danger"
+              disabled={pending !== null}
+              onClick={() => setRejectOpen(true)}
+            >
+              {pending === "cancel" ? "Memproses..." : "Tolak PO"}
+            </Button>
+          </div>
+        ) : (
+          <span className="text-sm text-slate-500">PO terkunci.</span>
+        )}
+      </PageHeader>
+
+      {error ? <Alert variant="error">{error}</Alert> : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardBody>
             <p className="text-xs text-slate-500">Status</p>
-            <p className="mt-1 font-semibold text-slate-900">{po.status}</p>
+            <div className="mt-1">
+              <Badge tone={po.status}>{po.status}</Badge>
+            </div>
           </CardBody>
         </Card>
         <Card>
@@ -129,6 +191,15 @@ export default function CustomerPODetailPage() {
         </CardBody>
       </Card>
 
+      <ConfirmDialog
+        open={rejectOpen}
+        title="Tolak PO?"
+        message={`PO ${po.po_number} akan ditolak dan tidak bisa dikonfirmasi lagi. Lanjutkan?`}
+        confirmLabel="Tolak PO"
+        loading={pending === "cancel"}
+        onConfirm={() => transition("cancel")}
+        onCancel={() => setRejectOpen(false)}
+      />
     </div>
   );
 }

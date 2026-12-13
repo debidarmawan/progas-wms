@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { createMasterItem } from "@/lib/api/master-items";
 import { listUoms } from "@/lib/api/uoms";
+import { showToast } from "@/lib/flash";
 import type { MasterItemKind, UomResponse } from "@/lib/types/api";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -45,18 +46,37 @@ export default function NewMasterItemPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    const kind = String(form.get("item_kind") || "cylinder") as MasterItemKind;
+    const name = String(form.get("name") || "").trim();
+    const sku = String(form.get("sku") || "").trim();
+    const gasType = String(form.get("gas_type") || "").trim();
+
+    // [validation] — catch empty mandatory fields before the API call; the DB would only answer with an opaque error.
+    const missing = !name
+      ? "Nama"
+      : !sku
+        ? "SKU"
+        : kind === "cylinder" && !gasType
+          ? "Jenis Gas (wajib untuk item tabung)"
+          : null;
+    if (missing) {
+      const message = `${missing} wajib diisi.`;
+      setError(message);
+      showToast(message);
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
     try {
-      const kind = String(form.get("item_kind") || "cylinder") as MasterItemKind;
       const serialized = kind === "cylinder";
       await createMasterItem({
-        name: String(form.get("name")),
-        sku: String(form.get("sku")),
+        name,
+        sku,
         item_type: String(form.get("item_type")) as "gas" | "liquid" | "mix",
         item_kind: kind,
-        gas_type: String(form.get("gas_type") || "") || undefined,
+        gas_type: gasType || undefined,
         hna_price: Number(form.get("hna_price")) || 0,
         is_serialized: serialized,
         empty_weight_kg: Number(form.get("empty_weight_kg")) || undefined,
@@ -131,6 +151,21 @@ export default function NewMasterItemPage() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
+                <Label htmlFor="item_kind">Tipe Item</Label>
+                <SearchableSelect
+                  id="item_kind"
+                  name="item_kind"
+                  defaultValue="cylinder"
+                  onChange={(event) =>
+                    setItemKind(event.target.value as MasterItemKind)
+                  }
+                >
+                  <option value="cylinder">Tabung (serialized)</option>
+                  <option value="gas">Gas</option>
+                  <option value="spare_part">Suku cadang</option>
+                </SearchableSelect>
+              </div>
+              <div>
                 <Label htmlFor="item_type">Jenis</Label>
                 <SearchableSelect id="item_type" name="item_type" defaultValue="gas">
                   <option value="gas">Gas</option>
@@ -160,21 +195,6 @@ export default function NewMasterItemPage() {
                   Opsional — kosongkan bila harga HNA belum ditetapkan (disimpan
                   sebagai 0).
                 </p>
-              </div>
-              <div>
-                <Label htmlFor="item_kind">Tipe Item</Label>
-                <SearchableSelect
-                  id="item_kind"
-                  name="item_kind"
-                  defaultValue="cylinder"
-                  onChange={(event) =>
-                    setItemKind(event.target.value as MasterItemKind)
-                  }
-                >
-                  <option value="cylinder">Tabung (serialized)</option>
-                  <option value="gas">Gas</option>
-                  <option value="spare_part">Suku cadang</option>
-                </SearchableSelect>
               </div>
               <div>
                 <Label htmlFor="uom_id">Satuan (UOM)</Label>

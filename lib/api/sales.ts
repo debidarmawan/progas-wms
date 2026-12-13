@@ -27,6 +27,10 @@ export function confirmCustomerPO(id: string) {
   return apiRequest<CustomerPOResponse>(`/sales/customer-pos/${id}/confirm`, { method: "PUT" });
 }
 
+export function cancelCustomerPO(id: string) {
+  return apiRequest<CustomerPOResponse>(`/sales/customer-pos/${id}/cancel`, { method: "PUT" });
+}
+
 export function listSalesOrders(params?: PaginationParams) {
   return apiRequest<PaginatedList<SalesOrderResponse>>("/sales/sales-orders", { params });
 }
