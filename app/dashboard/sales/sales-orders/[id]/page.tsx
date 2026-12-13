@@ -195,18 +195,30 @@ export default function SalesOrderDetailPage() {
             <DataTableHead>
               <DataTableTh>SKU</DataTableTh>
               <DataTableTh>Nama Item</DataTableTh>
+              <DataTableTh>Beli Tabung</DataTableTh>
               <DataTableTh>Qty Dipesan</DataTableTh>
               <DataTableTh>Qty Terkirim</DataTableTh>
               <DataTableTh>Sisa</DataTableTh>
             </DataTableHead>
             <DataTableBody>
               {lines.length === 0 ? (
-                <DataTableEmpty colSpan={5} />
+                <DataTableEmpty colSpan={6} />
               ) : (
                 lines.map((line) => (
                   <DataTableRow key={line.id}>
                     <DataTableTd className="font-mono">{line.sku || "—"}</DataTableTd>
                     <DataTableTd>{line.item_name || "—"}</DataTableTd>
+                    <DataTableTd>
+                      {line.is_cylinder_purchase ? (
+                        <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 ring-1 ring-inset ring-emerald-200/60">
+                          Ya
+                        </span>
+                      ) : (
+                        <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-inset ring-slate-200/60">
+                          Tidak
+                        </span>
+                      )}
+                    </DataTableTd>
                     <DataTableTd className="font-semibold">{line.qty_ordered}</DataTableTd>
                     <DataTableTd>{line.qty_delivered}</DataTableTd>
                     <DataTableTd

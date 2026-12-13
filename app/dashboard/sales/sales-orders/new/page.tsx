@@ -29,9 +29,15 @@ import type {
 type SalesOrderLineInput = {
   master_item_id: string;
   qty_ordered: number;
+  is_cylinder_purchase: boolean;
   sku?: string;
   item_name?: string;
 };
+
+// Same item may appear twice with a different Beli Tabung flag, so rows are keyed by item + flag.
+function lineKey(line: SalesOrderLineInput) {
+  return `${line.master_item_id}:${line.is_cylinder_purchase}`;
+}
 
 export default function NewSalesOrderPage() {
   const router = useRouter();
@@ -40,6 +46,7 @@ export default function NewSalesOrderPage() {
   const [lines, setLines] = useState<SalesOrderLineInput[]>([]);
   const [itemId, setItemId] = useState("");
   const [quantity, setQuantity] = useState("1");
+  const [isCylinderPurchase, setIsCylinderPurchase] = useState(false);
   const [customerId, setCustomerId] = useState("");
   const [selectedPO, setSelectedPO] = useState<CustomerPOResponse | null>(null);
   const [poSearch, setPOSearch] = useState("");
@@ -134,12 +141,14 @@ export default function NewSalesOrderPage() {
         (po.lines || []).map((line) => ({
           master_item_id: line.master_item_id,
           qty_ordered: line.quantity,
+          is_cylinder_purchase: line.is_cylinder_purchase ?? false,
           sku: line.sku,
           item_name: line.item_name,
         })),
       );
       setItemId("");
       setQuantity("1");
+      setIsCylinderPurchase(false);
       setPOPickerOpen(false);
     } catch (selectError) {
       setError(
@@ -171,18 +180,29 @@ export default function NewSalesOrderPage() {
       setError("Jumlah item harus berupa bilangan bulat minimal 1.");
       return;
     }
-    if (lines.some((line) => line.master_item_id === itemId)) {
-      setError("Item tersebut sudah ditambahkan.");
+    if (
+      lines.some(
+        (line) =>
+          line.master_item_id === itemId &&
+          line.is_cylinder_purchase === isCylinderPurchase,
+      )
+    ) {
+      setError("Item tersebut sudah ditambahkan dengan status Beli Tabung yang sama.");
       return;
     }
 
     setError(null);
     setLines((current) => [
       ...current,
-      { master_item_id: itemId, qty_ordered: qty },
+      {
+        master_item_id: itemId,
+        qty_ordered: qty,
+        is_cylinder_purchase: isCylinderPurchase,
+      },
     ]);
     setItemId("");
     setQuantity("1");
+    setIsCylinderPurchase(false);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -202,10 +222,13 @@ export default function NewSalesOrderPage() {
       await createSalesOrder({
         customer_id: customerId,
         customer_po_id: selectedPO?.id,
-        lines: lines.map(({ master_item_id, qty_ordered }) => ({
-          master_item_id,
-          qty_ordered,
-        })),
+        lines: lines.map(
+          ({ master_item_id, qty_ordered, is_cylinder_purchase }) => ({
+            master_item_id,
+            qty_ordered,
+            is_cylinder_purchase,
+          }),
+        ),
       });
       router.push("/dashboard/sales/sales-orders");
       router.refresh();
@@ -280,6 +303,7 @@ export default function NewSalesOrderPage() {
                   />
                   {selectedPO ? (
                     <Button
+                      className="shrink-0 whitespace-nowrap"
                       type="button"
                       variant="secondary"
                       onClick={clearPO}
@@ -324,7 +348,7 @@ export default function NewSalesOrderPage() {
             </div>
 
             {!selectedPO ? (
-              <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_6rem_auto] sm:items-end">
+              <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_6rem_auto_auto] sm:items-end">
                 <div className="min-w-0">
                   <SearchableSelect
                     aria-label="Master item"
@@ -347,6 +371,21 @@ export default function NewSalesOrderPage() {
                   value={quantity}
                   onChange={(event) => setQuantity(event.target.value)}
                 />
+                <label
+                  className="flex h-[42px] cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-slate-50/50 px-4 text-sm font-medium text-slate-700 transition hover:border-slate-300 has-[:checked]:border-indigo-500 has-[:checked]:bg-white"
+                  htmlFor="is_cylinder_purchase"
+                >
+                  <input
+                    checked={isCylinderPurchase}
+                    className="size-4 accent-indigo-600"
+                    id="is_cylinder_purchase"
+                    type="checkbox"
+                    onChange={(event) =>
+                      setIsCylinderPurchase(event.target.checked)
+                    }
+                  />
+                  Beli Tabung ?
+                </label>
                 <Button
                   className="whitespace-nowrap"
                   type="button"
@@ -367,11 +406,12 @@ export default function NewSalesOrderPage() {
                 <DataTableHead>
                   <DataTableTh>#</DataTableTh>
                   <DataTableTh>Item</DataTableTh>
+                  <DataTableTh>Beli Tabung</DataTableTh>
                   <DataTableTh className="text-right">Qty</DataTableTh>
                 </DataTableHead>
                 <DataTableBody>
                   {lines.length === 0 ? (
-                    <DataTableEmpty colSpan={3} message="Belum ada item." />
+                    <DataTableEmpty colSpan={4} message="Belum ada item." />
                   ) : (
                     lines.map((line, index) => {
                       const item = items.find(
@@ -381,13 +421,24 @@ export default function NewSalesOrderPage() {
                         item?.name || line.item_name || "Item tidak ditemukan";
                       const sku = item?.sku || line.sku;
                       return (
-                        <DataTableRow key={line.master_item_id}>
+                        <DataTableRow key={lineKey(line)}>
                           <DataTableTd className="text-slate-500">
                             {index + 1}
                           </DataTableTd>
                           <DataTableTd className="font-medium text-slate-900">
                             {sku ? `${sku} — ` : ""}
                             {itemName}
+                          </DataTableTd>
+                          <DataTableTd>
+                            {line.is_cylinder_purchase ? (
+                              <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 ring-1 ring-inset ring-emerald-200/60">
+                                Ya
+                              </span>
+                            ) : (
+                              <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-inset ring-slate-200/60">
+                                Tidak
+                              </span>
+                            )}
                           </DataTableTd>
                           <DataTableTd className="text-right font-semibold tabular-nums">
                             {line.qty_ordered}

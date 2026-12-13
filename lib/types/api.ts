@@ -386,6 +386,7 @@ export interface SalesOrderLineResponse {
   item_name?: string;
   qty_ordered: number;
   qty_delivered: number;
+  is_cylinder_purchase?: boolean;
 }
 
 export interface SalesOrderResponse {
@@ -403,7 +404,11 @@ export interface SalesOrderResponse {
 export interface CreateSalesOrderRequest {
   customer_po_id?: string;
   customer_id?: string;
-  lines: { master_item_id: string; qty_ordered: number }[];
+  lines: {
+    master_item_id: string;
+    qty_ordered: number;
+    is_cylinder_purchase?: boolean;
+  }[];
 }
 
 export interface PaymentResponse {
