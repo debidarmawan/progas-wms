@@ -30,6 +30,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
 
   const userCookie = useSyncExternalStore<string>(
@@ -66,6 +67,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!sidebarOpen) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setSidebarOpen(false);
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [sidebarOpen]);
+
   async function handleLogout() {
     setLoggingOut(true);
     try {
@@ -81,10 +93,33 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="app-mesh flex min-h-screen">
-      <Sidebar />
+      <Sidebar mobileOpen={sidebarOpen} onNavigate={() => setSidebarOpen(false)} />
+      {sidebarOpen ? (
+        <div
+          aria-hidden="true"
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-sm lg:hidden"
+        />
+      ) : null}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="glass-panel sticky top-0 z-10 flex items-center justify-between border-b border-slate-200/60 px-6 py-4 print:hidden">
-          <p className="text-sm text-slate-500"></p>
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Buka menu"
+            aria-expanded={sidebarOpen}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/80 bg-white/80 text-slate-600 shadow-sm transition hover:text-indigo-600 lg:hidden"
+          >
+            <svg
+              className="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={1.75}
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
           <div className="flex items-center gap-3">
             {user ? (
               <div ref={profileMenuRef} className="relative">

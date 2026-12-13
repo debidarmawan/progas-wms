@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "next-dev-loop": {
+      "commit": "8d7b6a4c80f626330aa5e47e128296b6db11efc4",
+      "computedHash": "7295a064e578716744de10dd24bff2b9a289354bb7c0fa525330201d44696b6c",
+      "skillPath": "skills/next-dev-loop/SKILL.md",
+      "source": "vercel/next.js",
+      "sourceType": "github"
+    },
+    "slopcheck": {
+      "commit": "24503cf4b23227952e847a1908e83816fad5280b",
+      "computedHash": "399abde33c5169aa1bcf486b96d72d5940f703addd1abb493a0a6ee945ebbce1",
+      "skillPath": "SKILL.md",
+      "source": "mattschaller/slopcheck",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
