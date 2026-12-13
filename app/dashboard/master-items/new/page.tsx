@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { createMasterItem } from "@/lib/api/master-items";
 import { listUoms } from "@/lib/api/uoms";
-import type { UomResponse } from "@/lib/types/api";
+import type { MasterItemKind, UomResponse } from "@/lib/types/api";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,7 +29,8 @@ export default function NewMasterItemPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isSerialized, setIsSerialized] = useState(true);
+  const [itemKind, setItemKind] = useState<MasterItemKind>("cylinder");
+  const isCylinder = itemKind === "cylinder";
   const [itemNamePreview, setItemNamePreview] = useState("");
   const [skuPreview, setSkuPreview] = useState("");
   const [isSkuManuallyEdited, setIsSkuManuallyEdited] = useState(false);
@@ -48,11 +49,13 @@ export default function NewMasterItemPage() {
     setError(null);
 
     try {
-      const serialized = form.get("is_serialized") === "true";
+      const kind = String(form.get("item_kind") || "cylinder") as MasterItemKind;
+      const serialized = kind === "cylinder";
       await createMasterItem({
         name: String(form.get("name")),
         sku: String(form.get("sku")),
         item_type: String(form.get("item_type")) as "gas" | "liquid" | "mix",
+        item_kind: kind,
         gas_type: String(form.get("gas_type") || "") || undefined,
         hna_price: Number(form.get("hna_price")) || 0,
         is_serialized: serialized,
@@ -151,22 +154,26 @@ export default function NewMasterItemPage() {
                   type="number"
                   min="0"
                   step="0.01"
-                  required
                   placeholder="Contoh: 150000"
                 />
+                <p className="mt-1 text-xs text-slate-500">
+                  Opsional — kosongkan bila harga HNA belum ditetapkan (disimpan
+                  sebagai 0).
+                </p>
               </div>
               <div>
-                <Label htmlFor="is_serialized">Tipe Item</Label>
+                <Label htmlFor="item_kind">Tipe Item</Label>
                 <SearchableSelect
-                  id="is_serialized"
-                  name="is_serialized"
-                  defaultValue="true"
+                  id="item_kind"
+                  name="item_kind"
+                  defaultValue="cylinder"
                   onChange={(event) =>
-                    setIsSerialized(event.target.value === "true")
+                    setItemKind(event.target.value as MasterItemKind)
                   }
                 >
-                  <option value="true">Tabung (serialized)</option>
-                  <option value="false">Suku cadang</option>
+                  <option value="cylinder">Tabung (serialized)</option>
+                  <option value="gas">Gas</option>
+                  <option value="spare_part">Suku cadang</option>
                 </SearchableSelect>
               </div>
               <div>
@@ -183,7 +190,7 @@ export default function NewMasterItemPage() {
             </div>
           </FormSection>
 
-          {isSerialized ? (
+          {isCylinder ? (
             <FormSection
               title="Informasi Berat Tabung"
               description="Digunakan untuk estimasi berat muatan logistik."
@@ -233,11 +240,11 @@ export default function NewMasterItemPage() {
               tone="muted"
               className="text-sm text-slate-600"
             >
-              Item suku cadang tidak memerlukan kolom berat tabung.
+              Item gas curah dan suku cadang tidak memerlukan kolom berat tabung.
             </FormSection>
           )}
 
-          {isSerialized ? (
+          {isCylinder ? (
             <FormSection
               title="Pengaturan Stok Tabung"
               tone="muted"
@@ -280,7 +287,7 @@ export default function NewMasterItemPage() {
                   placeholder="Contoh: 10"
                 />
                 <p className="mt-1 text-xs text-slate-500">
-                  Alert akan muncul jika stok spare part turun di bawah nilai
+                  Alert akan muncul jika stok item turun di bawah nilai
                   ini.
                 </p>
               </div>

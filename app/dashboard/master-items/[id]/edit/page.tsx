@@ -4,7 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { getMasterItem, updateMasterItem } from "@/lib/api/master-items";
 import { listUoms } from "@/lib/api/uoms";
-import type { UomResponse } from "@/lib/types/api";
+import type { MasterItemKind, UomResponse } from "@/lib/types/api";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,11 +22,13 @@ export default function EditMasterItemPage() {
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isSerialized, setIsSerialized] = useState(true);
+  const [itemKind, setItemKind] = useState<MasterItemKind>("cylinder");
+  const isCylinder = itemKind === "cylinder";
   const [defaults, setDefaults] = useState({
     name: "",
     sku: "",
     item_type: "gas" as "gas" | "liquid" | "mix",
+    item_kind: "cylinder" as MasterItemKind,
     gas_type: "",
     hna_price: "",
     empty_weight_kg: "",
@@ -49,11 +51,14 @@ export default function EditMasterItemPage() {
   useEffect(() => {
     getMasterItem(params.id)
       .then((item) => {
-        setIsSerialized(item.is_serialized);
+        const kind =
+          item.item_kind ?? (item.is_serialized ? "cylinder" : "spare_part");
+        setItemKind(kind);
         setDefaults({
           name: item.name,
           sku: item.sku,
           item_type: item.item_type,
+          item_kind: kind,
           gas_type: item.gas_type || "",
           hna_price: String(item.hna_price ?? ""),
           empty_weight_kg: String(item.empty_weight_kg ?? ""),
@@ -79,21 +84,26 @@ export default function EditMasterItemPage() {
     setError(null);
 
     try {
+      const kind = String(
+        form.get("item_kind") || defaults.item_kind,
+      ) as MasterItemKind;
+      const serialized = kind === "cylinder";
       await updateMasterItem(params.id, {
         name: String(form.get("name")),
         item_type: String(form.get("item_type")) as "gas" | "liquid" | "mix",
+        item_kind: kind,
         gas_type: String(form.get("gas_type") || "") || undefined,
         hna_price: Number(form.get("hna_price")) || 0,
-        empty_weight_kg: isSerialized
+        empty_weight_kg: serialized
           ? Number(form.get("empty_weight_kg")) || undefined
           : undefined,
-        gas_weight_kg: isSerialized
+        gas_weight_kg: serialized
           ? Number(form.get("gas_weight_kg")) || undefined
           : undefined,
-        min_stock_alert: isSerialized
+        min_stock_alert: serialized
           ? undefined
           : Number(form.get("min_stock_alert")) || undefined,
-        max_days_at_customer: isSerialized
+        max_days_at_customer: serialized
           ? Number(form.get("max_days_at_customer")) || undefined
           : undefined,
         uom_id: String(form.get("uom_id") || "") || undefined,
@@ -154,6 +164,25 @@ export default function EditMasterItemPage() {
               />
             </div>
             <div>
+              <Label htmlFor="item_kind">Tipe Item</Label>
+              <SearchableSelect
+                id="item_kind"
+                name="item_kind"
+                defaultValue={defaults.item_kind}
+                onChange={(event) =>
+                  setItemKind(event.target.value as MasterItemKind)
+                }
+              >
+                <option value="cylinder">Tabung (serialized)</option>
+                <option value="gas">Gas</option>
+                <option value="spare_part">Suku cadang</option>
+              </SearchableSelect>
+              <p className="mt-1 text-xs text-slate-500">
+                Gas &amp; suku cadang non-serialized. Tabung hanya bisa diubah ke
+                gas/suku cadang bila belum ada unit tabung terdaftar.
+              </p>
+            </div>
+            <div>
               <Label htmlFor="uom_id">Satuan (UOM)</Label>
               <SearchableSelect
                 id="uom_id"
@@ -176,16 +205,16 @@ export default function EditMasterItemPage() {
                 type="number"
                 min="0"
                 step="0.01"
-                required
                 defaultValue={defaults.hna_price}
               />
+              <p className="mt-1 text-xs text-slate-500">
+                Opsional — kosongkan bila harga HNA belum ditetapkan (disimpan
+                sebagai 0).
+              </p>
             </div>
-            <p className="text-sm text-slate-500">
-              Tipe: {isSerialized ? "Tabung (serialized)" : "Suku cadang"}
-            </p>
           </FormSection>
 
-          {isSerialized ? (
+          {isCylinder ? (
             <FormSection title="Berat Tabung" tone="accent">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>

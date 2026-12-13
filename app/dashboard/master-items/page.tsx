@@ -4,7 +4,11 @@ import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { listMasterItems } from "@/lib/api/master-items";
 import { usePaginatedList } from "@/hooks/use-paginated-list";
-import type { PaginationParams } from "@/lib/types/api";
+import type {
+  MasterItemKind,
+  MasterItemResponse,
+  PaginationParams,
+} from "@/lib/types/api";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -27,13 +31,24 @@ import { SearchInput } from "@/components/ui/search-input";
 
 type SortField = "sku" | "name" | "hna_price";
 
+const ITEM_KIND_LABELS: Record<MasterItemKind, string> = {
+  cylinder: "Tabung",
+  gas: "Gas",
+  spare_part: "Spare part",
+};
+
+function itemKindLabel(item: MasterItemResponse) {
+  const kind = item.item_kind ?? (item.is_serialized ? "cylinder" : "spare_part");
+  return ITEM_KIND_LABELS[kind];
+}
+
 export default function MasterItemsPage() {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<SortField>("name");
   const [sortOrder, setSortOrder] = useState("asc");
   const [itemType, setItemType] = useState("");
   const [gasType, setGasType] = useState("");
-  const [isSerialized, setIsSerialized] = useState("");
+  const [itemKind, setItemKind] = useState("");
   const fetcher = useCallback(
     (params: PaginationParams) => listMasterItems(params),
     [],
@@ -43,10 +58,10 @@ export default function MasterItemsPage() {
       sort_by: sortBy,
       sort_order: sortOrder,
       item_type: itemType || undefined,
+      item_kind: itemKind || undefined,
       gas_type: gasType || undefined,
-      is_serialized: isSerialized || undefined,
     }),
-    [gasType, isSerialized, itemType, sortBy, sortOrder],
+    [gasType, itemKind, itemType, sortBy, sortOrder],
   );
   const { items, meta, setPage, loading, error } = usePaginatedList(
     fetcher,
@@ -69,14 +84,14 @@ export default function MasterItemsPage() {
     setSortOrder("asc");
     setItemType("");
     setGasType("");
-    setIsSerialized("");
+    setItemKind("");
   }
 
   return (
     <div className="animate-in">
       <PageHeader
         title="Master Items"
-        description="Katalog produk gas (serialized) dan suku cadang."
+        description="Katalog tabung, gas curah, dan suku cadang."
         actionHref="/dashboard/master-items/new"
         actionLabel="Tambah Item"
       />
@@ -114,12 +129,13 @@ export default function MasterItemsPage() {
         />
         <SearchableSelect
           aria-label="Filter berdasarkan tipe item"
-          value={isSerialized}
-          onChange={(event) => setIsSerialized(event.target.value)}
+          value={itemKind}
+          onChange={(event) => setItemKind(event.target.value)}
         >
           <option value="">Semua tipe</option>
-          <option value="true">Tabung</option>
-          <option value="false">Spare part</option>
+          <option value="cylinder">Tabung</option>
+          <option value="gas">Gas</option>
+          <option value="spare_part">Spare part</option>
         </SearchableSelect>
         <Button
           className="md:col-span-2 xl:col-span-1"
@@ -182,13 +198,17 @@ export default function MasterItemsPage() {
               </DataTableTh>
               <DataTableTh>Tipe</DataTableTh>
               <DataTableTh>Maks di Customer</DataTableTh>
-              <DataTableTh>Stok</DataTableTh>
+              <DataTableTh>Siap</DataTableTh>
+              <DataTableTh>Kosong</DataTableTh>
+              <DataTableTh>Di Customer/Kirim</DataTableTh>
+              <DataTableTh>Proses</DataTableTh>
+              <DataTableTh>Total Stok</DataTableTh>
             </DataTableHead>
             <DataTableBody>
               {loading ? (
-                <DataTableLoading colSpan={10} />
+                <DataTableLoading colSpan={14} />
               ) : items.length === 0 ? (
-                <DataTableEmpty colSpan={10} />
+                <DataTableEmpty colSpan={14} />
               ) : (
                 items.map((item) => (
                   <DataTableRow key={item.id}>
@@ -218,9 +238,7 @@ export default function MasterItemsPage() {
                       })}
                     </DataTableTd>
                     <DataTableTd>
-                      <Badge>
-                        {item.is_serialized ? "Tabung" : "Spare part"}
-                      </Badge>
+                      <Badge>{itemKindLabel(item)}</Badge>
                     </DataTableTd>
                     <DataTableTd>
                       {item.is_serialized
@@ -229,8 +247,12 @@ export default function MasterItemsPage() {
                           : "Tanpa batas"
                         : "—"}
                     </DataTableTd>
-                    <DataTableTd>
-                      {item.is_serialized ? "—" : (item.stock_quantity ?? 0)}
+                    <DataTableTd>{item.stock_ready ?? 0}</DataTableTd>
+                    <DataTableTd>{item.stock_empty ?? 0}</DataTableTd>
+                    <DataTableTd>{item.stock_in_field ?? 0}</DataTableTd>
+                    <DataTableTd>{item.stock_in_process ?? 0}</DataTableTd>
+                    <DataTableTd className="font-semibold text-slate-900">
+                      {item.stock_total ?? 0}
                     </DataTableTd>
                   </DataTableRow>
                 ))

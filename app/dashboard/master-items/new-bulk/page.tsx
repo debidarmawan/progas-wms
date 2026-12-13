@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { createMasterItemsBulk } from "@/lib/api/master-items";
-import type { CreateMasterItemRequest } from "@/lib/types/api";
+import type { CreateMasterItemRequest, MasterItemKind } from "@/lib/types/api";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
@@ -18,7 +18,7 @@ type DraftItem = {
   item_type: "gas" | "liquid" | "mix";
   gas_type: string;
   hna_price: string;
-  is_serialized: "true" | "false";
+  item_kind: MasterItemKind;
   empty_weight_kg: string;
   gas_weight_kg: string;
   min_stock_alert: string;
@@ -43,7 +43,7 @@ function createEmptyItem(seed: number): DraftItem {
     item_type: "gas",
     gas_type: "",
     hna_price: "",
-    is_serialized: "true",
+    item_kind: "cylinder",
     empty_weight_kg: "",
     gas_weight_kg: "",
     min_stock_alert: "",
@@ -92,24 +92,25 @@ export default function NewBulkMasterItemsPage() {
   async function handleSubmit() {
     setError(null);
     const prepared: CreateMasterItemRequest[] = rows.map((row) => {
-      const isSerialized = row.is_serialized === "true";
+      const isCylinder = row.item_kind === "cylinder";
       return {
         name: row.name.trim(),
         sku: row.sku.trim().toUpperCase(),
         item_type: row.item_type,
+        item_kind: row.item_kind,
         gas_type: row.gas_type.trim() || undefined,
         hna_price: Number(row.hna_price || 0) || 0,
-        is_serialized: isSerialized,
-        empty_weight_kg: isSerialized
+        is_serialized: isCylinder,
+        empty_weight_kg: isCylinder
           ? Number(row.empty_weight_kg || 0) || undefined
           : undefined,
-        gas_weight_kg: isSerialized
+        gas_weight_kg: isCylinder
           ? Number(row.gas_weight_kg || 0) || undefined
           : undefined,
-        min_stock_alert: isSerialized
+        min_stock_alert: isCylinder
           ? undefined
           : Number(row.min_stock_alert || 0) || undefined,
-        max_days_at_customer: isSerialized
+        max_days_at_customer: isCylinder
           ? Number(row.max_days_at_customer || 0) || undefined
           : undefined,
       };
@@ -144,7 +145,7 @@ export default function NewBulkMasterItemsPage() {
       {error ? <Alert variant="error">{error}</Alert> : null}
 
       {rows.map((row, index) => {
-        const isSerialized = row.is_serialized === "true";
+        const isCylinder = row.item_kind === "cylinder";
         return (
           <Card key={row.id}>
             <CardBody className="space-y-4">
@@ -210,9 +211,9 @@ export default function NewBulkMasterItemsPage() {
                       updateRow(row.id, { gas_type: event.target.value })
                     }
                     placeholder={
-                      isSerialized
+                      isCylinder
                         ? "OXYGEN, NITROGEN, ..."
-                        : "Kosongkan untuk sparepart"
+                        : "OXYGEN, ARGON, ... (opsional)"
                     }
                   />
                 </div>
@@ -231,20 +232,21 @@ export default function NewBulkMasterItemsPage() {
                 <div>
                   <Label>Tipe Item</Label>
                   <SearchableSelect
-                    value={row.is_serialized}
+                    value={row.item_kind}
                     onChange={(event) =>
                       updateRow(row.id, {
-                        is_serialized: event.target.value as "true" | "false",
+                        item_kind: event.target.value as MasterItemKind,
                       })
                     }
                   >
-                    <option value="true">Tabung (serialized)</option>
-                    <option value="false">Suku cadang</option>
+                    <option value="cylinder">Tabung (serialized)</option>
+                    <option value="gas">Gas</option>
+                    <option value="spare_part">Suku cadang</option>
                   </SearchableSelect>
                 </div>
               </div>
 
-              {isSerialized ? (
+              {isCylinder ? (
                 <>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>

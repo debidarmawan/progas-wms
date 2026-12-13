@@ -55,11 +55,15 @@ export interface RefreshTokenRequest {
   refresh_token: string;
 }
 
+export type MasterItemKind = "cylinder" | "gas" | "spare_part";
+
 export interface MasterItemResponse {
   id: string;
   name: string;
   sku: string;
   item_type: "gas" | "liquid" | "mix";
+  /** Absent on older API builds; fall back to is_serialized. */
+  item_kind?: MasterItemKind;
   gas_type?: string;
   hna_price: number;
   is_serialized: boolean;
@@ -71,6 +75,11 @@ export interface MasterItemResponse {
   uom_code?: string;
   uom_name?: string;
   stock_quantity?: number;
+  stock_ready?: number;
+  stock_empty?: number;
+  stock_in_field?: number;
+  stock_in_process?: number;
+  stock_total?: number;
   inventory_account_id?: string;
   revenue_account_id?: string;
   cogs_account_id?: string;
@@ -96,6 +105,7 @@ export interface CreateMasterItemRequest {
   name: string;
   sku: string;
   item_type: "gas" | "liquid" | "mix";
+  item_kind?: MasterItemKind;
   gas_type?: string;
   hna_price: number;
   is_serialized?: boolean;
@@ -116,6 +126,7 @@ export interface BulkCreateMasterItemRequest {
 export interface UpdateMasterItemRequest {
   name: string;
   item_type: "gas" | "liquid" | "mix";
+  item_kind?: MasterItemKind;
   gas_type?: string;
   hna_price: number;
   empty_weight_kg?: number;
